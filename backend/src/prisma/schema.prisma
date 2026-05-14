@@ -1,0 +1,323 @@
+// ============================================================
+// Prisma schema — initial setup with User model and Role enum.
+// Run `npx prisma migrate dev` to apply to PostgreSQL.
+// ============================================================
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Role-based access control enum
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum ReviewType {
+  QUARTERLY
+  ANNUAL
+  PROBATION
+  PROJECT
+}
+
+enum ReviewStatus {
+  DRAFT
+  SELF_REVIEW_PENDING
+  MANAGER_REVIEW_PENDING
+  COMPLETED
+}
+
+/// Core user model — stores credentials, profile, and role
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  role      Role     @default(EMPLOYEE)
+  avatar    String?
+  phone     String?
+  department String?
+  position  String?
+  isActive  Boolean  @default(true) @map("is_active")
+  
+  // Hierarchy
+  managerId     String? @map("manager_id")
+  manager       User?   @relation("UserToManager", fields: [managerId], references: [id])
+  directReports User[]  @relation("UserToManager")
+
+  // Reviews
+  reviewsReceived Review[] @relation("RevieweeToReview")
+  reviewsGiven    Review[] @relation("ReviewerToReview")
+
+  // Skills
+  skills        EmployeeSkill[]
+
+  // Training & Development
+  employeeTrainings EmployeeTraining[]
+  developmentPlans  DevelopmentPlan[]
+
+  // Goals
+  goals             Goal[]
+
+  // Notifications
+  notifications     Notification[]
+
+  // System
+  activityLogs      ActivityLog[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+/// Performance Review model
+model Review {
+  id          String       @id @default(uuid())
+  title       String
+  type        ReviewType
+  status      ReviewStatus @default(DRAFT)
+  
+  // Relations
+  employeeId  String       @map("employee_id")
+  employee    User         @relation("RevieweeToReview", fields: [employeeId], references: [id])
+  
+  reviewerId  String       @map("reviewer_id")
+  reviewer    User         @relation("ReviewerToReview", fields: [reviewerId], references: [id])
+  
+  // Review Data
+  rating      Float?       // 1.0 to 5.0
+  strengths   String[]
+  weaknesses  String[]
+  
+  // Text Content
+  selfReview  String?      @db.Text
+  managerReview String?    @db.Text
+  goals       String?      @db.Text
+
+  periodStart DateTime     @map("period_start")
+  periodEnd   DateTime     @map("period_end")
+  
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("reviews")
+}
+
+// ============================================================
+// Skills and Competency Management
+// ============================================================
+
+enum SkillCategory {
+  TECHNICAL
+  SOFT_SKILL
+  LEADERSHIP
+  DOMAIN
+}
+
+model Skill {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  category    SkillCategory
+  description String?       @db.Text
+  
+  employees   EmployeeSkill[]
+  trainings   Training[]
+  
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("skills")
+}
+
+model EmployeeSkill {
+  id               String   @id @default(uuid())
+  employeeId       String   @map("employee_id")
+  skillId          String   @map("skill_id")
+  proficiencyLevel Int      @default(1) @map("proficiency_level") // 1 to 5
+  targetLevel      Int      @default(3) @map("target_level")      // 1 to 5
+  
+  employee         User     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  skill            Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([employeeId, skillId])
+  @@map("employee_skills")
+}
+
+// ============================================================
+// Training and Development Management
+// ============================================================
+
+enum TrainingType {
+  COURSE
+  WORKSHOP
+  CERTIFICATION
+  MENTORSHIP
+}
+
+enum TrainingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Training {
+  id          String        @id @default(uuid())
+  title       String
+  description String?       @db.Text
+  type        TrainingType
+  duration    Int?          // Duration in minutes
+  provider    String?
+  
+  // Optional link to the specific skill this training covers
+  skillId     String?       @map("skill_id")
+  skill       Skill?        @relation(fields: [skillId], references: [id])
+  
+  employees   EmployeeTraining[]
+
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("trainings")
+}
+
+model EmployeeTraining {
+  id              String         @id @default(uuid())
+  employeeId      String         @map("employee_id")
+  trainingId      String         @map("training_id")
+  
+  status          TrainingStatus @default(NOT_STARTED)
+  progress        Int            @default(0) // 0 to 100
+  dueDate         DateTime?      @map("due_date")
+  completionDate  DateTime?      @map("completion_date")
+  certificateUrl  String?        @map("certificate_url")
+  
+  employee        User           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  training        Training       @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@unique([employeeId, trainingId])
+  @@map("employee_trainings")
+}
+
+model DevelopmentPlan {
+  id          String   @id @default(uuid())
+  title       String
+  goals       String   @db.Text
+  status      String   @default("ACTIVE") // ACTIVE, COMPLETED
+  
+  employeeId  String   @map("employee_id")
+  employee    User     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  startDate   DateTime @map("start_date")
+  endDate     DateTime @map("end_date")
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("development_plans")
+}
+
+// ============================================================
+// Goal Tracking System
+// ============================================================
+
+enum GoalCategory {
+  PERFORMANCE
+  DEVELOPMENT
+  BEHAVIORAL
+  PROJECT
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Goal {
+  id              String         @id @default(uuid())
+  title           String
+  description     String?        @db.Text
+  category        GoalCategory   @default(PERFORMANCE)
+  
+  progress        Int            @default(0) // 0 to 100
+  status          GoalStatus     @default(NOT_STARTED)
+  approvalStatus  ApprovalStatus @default(PENDING) @map("approval_status")
+  
+  deadline        DateTime?
+  
+  employeeId      String         @map("employee_id")
+  employee        User           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@map("goals")
+}
+
+// ============================================================
+// Notification System
+// ============================================================
+
+enum NotificationType {
+  REVIEW
+  GOAL
+  TRAINING
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  title     String
+  message   String           @db.Text
+  type      NotificationType @default(SYSTEM)
+  isRead    Boolean          @default(false) @map("is_read")
+  link      String?
+  
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+// ============================================================
+// Admin & System Models
+// ============================================================
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String?  @db.Text
+  
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("activity_logs")
+}
