@@ -7,8 +7,10 @@ const Logo = ({ size = 'medium' }) => {
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: s.icon + 16, height: s.icon + 16,
-        borderRadius: 2, background: 'linear-gradient(135deg, #6366F1, #22D3EE)' }}>
+      <Box sx={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center', width: s.icon + 16, height: s.icon + 16,
+        borderRadius: 2, background: 'linear-gradient(135deg, #6366F1, #22D3EE)'
+      }}>
         <RocketLaunch sx={{ fontSize: s.icon, color: '#fff' }} />
       </Box>
       <Typography variant={s.font} fontWeight={800}

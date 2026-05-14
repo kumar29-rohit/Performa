@@ -81,9 +81,9 @@ Performa/
 - Git
 
 ### 1. Database Setup
-1. Create a local PostgreSQL database named `performai`.
+1. Create a local PostgreSQL database named `Performa`.
 2. Navigate to `backend/.env` and configure your connection string:
-   `DATABASE_URL="postgresql://user:password@localhost:5432/performai?schema=public"`
+   `DATABASE_URL="postgresql://user:password@localhost:5432/Performa?schema=public"`
 
 ### 2. Backend Initialization
 ```bash

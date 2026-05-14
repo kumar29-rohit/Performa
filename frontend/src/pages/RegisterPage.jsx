@@ -59,17 +59,23 @@ const RegisterPage = () => {
   });
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%)', position: 'relative', overflow: 'hidden', p: 2 }}>
+    <Box sx={{
+      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%)', position: 'relative', overflow: 'hidden', p: 2
+    }}>
       <Box sx={orb(400, 'rgba(34,211,238,0.12)', { top: -80, left: -80 }, 5)} />
       <Box sx={orb(350, 'rgba(99,102,241,0.12)', { bottom: -70, right: -70 }, 4)} />
 
-      <Card sx={{ width: '100%', maxWidth: 520, background: (t) => alpha(t.palette.background.paper, 0.7),
-        backdropFilter: 'blur(24px)', border: (t) => `1px solid ${alpha(t.palette.primary.main, 0.15)}`, position: 'relative', zIndex: 1 }}>
+      <Card sx={{
+        width: '100%', maxWidth: 520, background: (t) => alpha(t.palette.background.paper, 0.7),
+        backdropFilter: 'blur(24px)', border: (t) => `1px solid ${alpha(t.palette.primary.main, 0.15)}`, position: 'relative', zIndex: 1
+      }}>
         <CardContent sx={{ p: 4 }}>
           <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56,
-              borderRadius: 3, background: 'linear-gradient(135deg, #6366F1, #22D3EE)', mb: 2 }}>
+            <Box sx={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56,
+              borderRadius: 3, background: 'linear-gradient(135deg, #6366F1, #22D3EE)', mb: 2
+            }}>
               <RocketLaunch sx={{ fontSize: 28, color: '#fff' }} />
             </Box>
             <Typography variant="h4" fontWeight={800} gutterBottom>Create Account</Typography>
@@ -119,8 +125,10 @@ const RegisterPage = () => {
               InputProps={{ startAdornment: <InputAdornment position="start"><Lock sx={{ color: 'text.secondary', fontSize: 20 }} /></InputAdornment> }} />
 
             <Button id="register-submit" type="submit" fullWidth variant="contained" size="large" disabled={loading}
-              sx={{ py: 1.5, fontSize: '1rem', background: 'linear-gradient(135deg, #6366F1, #818CF8)',
-                '&:hover': { background: 'linear-gradient(135deg, #4F46E5, #6366F1)' } }}>
+              sx={{
+                py: 1.5, fontSize: '1rem', background: 'linear-gradient(135deg, #6366F1, #818CF8)',
+                '&:hover': { background: 'linear-gradient(135deg, #4F46E5, #6366F1)' }
+              }}>
               {loading ? <CircularProgress size={24} color="inherit" /> : 'Create Account'}
             </Button>
           </Box>
